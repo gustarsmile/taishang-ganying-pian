@@ -27,7 +27,7 @@ export const COVER_ALT = '太上老君騎著青牛站在五彩祥雲上，兩個
 
 // 正文底本資訊（顯示在封面與「關於本書」）
 export const SOURCE = {
-  byline: '道教勸善書・託名太上老君',
+  byline: '道教勸善書・相傳太上老君所說',
   chars: 1277,
   base: '維基文庫《太上感應篇》（通行本）',
   baseUrl: 'https://zh.wikisource.org/wiki/太上感應篇',

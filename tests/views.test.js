@@ -52,7 +52,7 @@ beforeEach(() => { boot(); });
 describe('封面', () => {
   it('有書名、署名和「開始閱讀」', () => {
     expect($('.cover h1').textContent).toBe('太上感應篇');
-    expect(text()).toContain('相傳太上老君所說');
+    expect(text()).toContain('託名太上老君');
     expect($('.cover-intro').textContent).toContain('1,277 個字');
     expect($('.cover-intro').textContent).toContain('112 盞');
     expect($('[data-action="start"]')).toBeTruthy();

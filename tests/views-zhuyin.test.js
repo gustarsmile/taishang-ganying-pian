@@ -106,8 +106,8 @@ describe('注音開關', () => {
     const first = $('.passage .raw');
     const rubies = [...first.querySelectorAll('ruby')];
     expect(rubies.slice(0, 3).map((r) => r.outerHTML)).toEqual([
-      '<ruby>太<rt><span class="zy"><span class="zy-col"><span>ㄊ</span><span>ㄞ</span></span><span class="zy-tone">ˋ</span></span></rt></ruby>',
-      '<ruby>上<rt><span class="zy"><span class="zy-col"><span>ㄕ</span><span>ㄤ</span></span><span class="zy-tone">ˋ</span></span></rt></ruby>',
+      '<ruby>太<rt><span class="zy"><span class="zy-col"><span>ㄊ</span><span>ㄞ</span></span><span class="zy-tone" data-tone="4">ˋ</span></span></rt></ruby>',
+      '<ruby>上<rt><span class="zy"><span class="zy-col"><span>ㄕ</span><span>ㄤ</span></span><span class="zy-tone" data-tone="4">ˋ</span></span></rt></ruby>',
       '<ruby>曰<rt><span class="zy"><span class="zy-col"><span>ㄩ</span><span>ㄝ</span></span></span></rt></ruby>', // 一聲不標調，就沒有調號那一格
     ]);
     // 標點是 ruby 外面的純文字
@@ -271,8 +271,8 @@ describe('開著注音時，難詞照常可以點', () => {
     const term = termOf('邪徑');
     expect(term.getAttribute('role')).toBe('button');
     expect([...term.querySelectorAll('ruby')].map((r) => r.outerHTML)).toEqual([
-      '<ruby>邪<rt><span class="zy"><span class="zy-col"><span>ㄒ</span><span>ㄧ</span><span>ㄝ</span></span><span class="zy-tone">ˊ</span></span></rt></ruby>',
-      '<ruby>徑<rt><span class="zy"><span class="zy-col"><span>ㄐ</span><span>ㄧ</span><span>ㄥ</span></span><span class="zy-tone">ˋ</span></span></rt></ruby>',
+      '<ruby>邪<rt><span class="zy"><span class="zy-col"><span>ㄒ</span><span>ㄧ</span><span>ㄝ</span></span><span class="zy-tone" data-tone="2">ˊ</span></span></rt></ruby>',
+      '<ruby>徑<rt><span class="zy"><span class="zy-col"><span>ㄐ</span><span>ㄧ</span><span>ㄥ</span></span><span class="zy-tone" data-tone="4">ˋ</span></span></rt></ruby>',
     ]);
   });
   it('點難詞出現註解，再點一次收起來', () => {
@@ -500,6 +500,7 @@ describe('rawWithTerms 的注音', () => {
     expect(cells(ni)).toEqual(['ㄋ', 'ㄧ']);
     expect(cells(hao)).toEqual(['ㄏ', 'ㄠ']);
     expect(ni.querySelector('.zy-tone').textContent).toBe('ˇ');
+    expect(ni.querySelector('.zy-tone').dataset.tone).toBe('3'); // 畫哪一種調號（css/style.css）
     expect(ni.querySelector('.zy').lastElementChild.className).toBe('zy-tone'); // 調號在欄的後面（畫面上是右邊）
     expect(ni.querySelector('.zy-col .zy-tone')).toBeNull();                    // 不在欄裡面
     expect(cells(de)).toEqual(['˙', 'ㄉ', 'ㄜ']);
@@ -527,6 +528,6 @@ describe('rawWithTerms 的注音', () => {
   it('某個字沒有讀音（資料缺漏）：那個字照原樣顯示，不加空的 ruby', () => {
     const { node, setReadings } = rawWithTerms('太上曰：', [], {});
     setReadings(['ㄊㄞˋ', null, 'ㄩㄝ', null]);
-    expect(node.innerHTML).toBe('<ruby>太<rt><span class="zy"><span class="zy-col"><span>ㄊ</span><span>ㄞ</span></span><span class="zy-tone">ˋ</span></span></rt></ruby>上<ruby>曰<rt><span class="zy"><span class="zy-col"><span>ㄩ</span><span>ㄝ</span></span></span></rt></ruby>：');
+    expect(node.innerHTML).toBe('<ruby>太<rt><span class="zy"><span class="zy-col"><span>ㄊ</span><span>ㄞ</span></span><span class="zy-tone" data-tone="4">ˋ</span></span></rt></ruby>上<ruby>曰<rt><span class="zy"><span class="zy-col"><span>ㄩ</span><span>ㄝ</span></span></span></rt></ruby>：');
   });
 });

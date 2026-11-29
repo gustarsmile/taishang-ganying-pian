@@ -131,15 +131,16 @@ node scripts/zhuyin-check.mjs --list   # 另外印出破音字清單：每一處
 排法是臺灣課本的**直式注音**：注音排在字的右邊，聲母、介音、韻母由上往下疊成一欄，整欄相對於字垂直置中；二三四聲的調號在最後一個符號的右上方，輕聲的點在這一欄的最上面，一聲不標。資料的寫法（輕聲寫在前、調號寫在後）不變，顯示時才拆開（`js/zhuyin.js` 的 `splitSyllable`）：
 
 ```html
-<ruby>你<rt><span class="zy-col"><span>ㄋ</span><span>ㄧ</span></span><span class="zy-tone">ˇ</span></rt></ruby>
+<ruby>你<rt><span class="zy"><span class="zy-col"><span>ㄋ</span><span>ㄧ</span></span><span class="zy-tone">ˇ</span></span></rt></ruby>
 ```
 
-- 不用 `ruby-position: inter-character`（Chrome 不支援），是自己排的（`css/style.css` 的「注音」）：字還是行內的普通文字，右邊用 padding 空出一欄，`<rt>` 絕對定位貼在那一欄裡。注音不佔行內的位置，所以斷行和沒有注音時一樣——字和它的注音拆不開，標點也不會跑到行首。`ruby` 上的 `white-space: nowrap` 不能拿掉，少了它 Chrome 會把行尾那個字的注音甩到下一行。
+- 不用 `ruby-position: inter-character`（Chrome 不支援），是自己排的（`css/style.css` 的「注音」）：字還是行內的普通文字，右邊用 padding 空出一欄，`<rt>` 裡面的 `.zy` 絕對定位貼在那一欄裡。注音不佔行內的位置，所以斷行和沒有注音時一樣——字和它的注音拆不開，標點也不會跑到行首。`ruby` 上的 `white-space: nowrap` 不能拿掉，少了它 Chrome 會把行尾那個字的注音甩到下一行。
 - 注音的字級是字的 0.34 倍，三個符號疊起來大約一個字高。開注音時原文放大到 1.5rem，不然注音太小看不清楚。
 - 注音用系統內建的字型，不載外部字型。
 - 開著注音時複製原文，瀏覽器會在每個字後面多塞一個換行（注音欄是區塊）；`chapterView.js` 在複製的那一刻先把注音藏起來再取文字，貼出去的是乾淨的原文。
 - 朗讀唸的是資料裡的原文（`chapterRaw`），不讀畫面上的字，所以不會把注音唸出來。
-- 這些排版 happy-dom 量不出來（它不排版）。改了注音的 CSS，要在真的瀏覽器、390px 寬逐頁看過：字和注音有沒有被拆到兩行、行首有沒有標點、調號有沒有壓到下一個字、有沒有橫向捲軸。
+- 定位一定要寫在 `.zy`，不能寫在 `<rt>`：Safari（iPhone 上的瀏覽器全都是 WebKit 核心）一律把 `<rt>` 當成 `position: static`，寫在 rt 上的定位會被忽略，整行的注音全疊在第一個字那裡。桌機的 Chrome 看不出來，2026-11-29 在手機上才發現；`tests/zhuyin.test.js` 會守住這條。
+- 這些排版 happy-dom 量不出來（它不排版）。改了注音的 CSS，要在真的瀏覽器（Chrome 和 Safari／WebKit 都要）、390px 寬逐頁看過：字和注音有沒有被拆到兩行、行首有沒有標點、調號有沒有壓到下一個字、有沒有橫向捲軸。
 
 ## 插圖
 

@@ -280,12 +280,13 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .lamp-body { flex: 1; min-width: 0; }
 .lamp-row .raw-line { font-size: 1.15rem; line-height: 1.9; }
 /* 燈籠的樣子：圓圓的燈身，上面一個小蓋、下面一小段穗子 */
+/* 寬高要一樣：不是正圓的話，Safari 會把點亮時外圈的光畫成方的（tests/lamp-shape.test.js） */
 .lamp {
   position: relative;
   flex: 0 0 34px;
   width: 34px;
-  height: 32px;
-  margin: 9px 0 6px;
+  height: 34px;
+  margin: 8px 0 5px;
   padding: 0;
   border: 1px solid #b3b8c9;
   border-radius: 50%;

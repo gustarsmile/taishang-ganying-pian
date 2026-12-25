@@ -87,11 +87,22 @@ describe('封面', () => {
       expect($('[data-action="start"]'), last).toBeTruthy();
     }
   });
-  it('上次停在善惡對照或轉禍為福，也能繼續', () => {
+  it('上次停在善惡對照，也能繼續', () => {
     app.go('match'); app.go('');
-    expect($('[data-action="continue"]').textContent).toContain('善惡對照');
-    app.go('land'); app.go('');
-    expect($('[data-action="continue"]').textContent).toContain('轉禍為福');
+    expect($('[data-action="continue"]').textContent).toBe('繼續閱讀：善惡對照');
+  });
+  it('中途去「轉禍為福」看過進度，「繼續閱讀」還是原來讀的那一頁', () => {
+    app.go('ch/7'); app.go('land'); app.go('');
+    expect($('[data-action="continue"]').textContent).toBe('繼續閱讀：第六章 諸惡（二）');
+  });
+  it('舊的紀錄停在「轉禍為福」（以前會把它也記成讀到的地方）：接最後翻到的新頁；一頁都沒翻過就是還沒開始', () => {
+    const at = (seen) => {
+      boot({ storage: memoryStorage({ [SAVE_KEY]: JSON.stringify({ v: 1, lamps: {}, seen, scenario: {}, match: false, last: 'land' }) }) });
+      return $('[data-action="continue"]')?.textContent ?? null;
+    };
+    expect(at(['ch01', 'ch02', 'ch03', 'ch04'])).toBe('繼續閱讀：第四章 積善');
+    expect(at(book.chapters.map((c) => c.id))).toBe('繼續閱讀：第十章 力行');
+    expect(at([])).toBeNull();
   });
   it('封面不顯示頂列，其他頁有', () => {
     expect($('.topbar').hidden).toBe(true);
@@ -260,35 +271,34 @@ describe('燈', () => {
     expect($$('.lamp-row .plain')[2].hidden).toBe(false);
     expect($$('.lamp.lit')).toHaveLength(1);
   });
-  it('一頁全部點亮後出現圓滿訊息：〈積善章〉只有一頁，點完就散開一片烏雲', () => {
+  it('一頁全部點亮後出現訊息，人留在這一頁：沒有連結把讀到一半的人帶走，烏雲照樣散開一片', () => {
     app.go('ch/4');
     expect($('.lamps-done').hidden).toBe(true);
     $$('.lamp').slice(0, 21).forEach((p) => p.click());
     expect($('.lamps-done').hidden).toBe(true); // 還差一盞
     $$('.lamp')[21].click();
     expect($('.lamps-done').hidden).toBe(false);
-    expect($('.lamps-done').textContent).toContain('〈積善〉這一章的燈全部點亮了');
+    expect($$('.lamps-done button, .lamps-done a')).toHaveLength(0);
+    expect(window.location.hash).toBe('#/ch/4');
     expect(store.isChapterComplete(book.chapters[3])).toBe(true);
-    $('.lamps-done button').click();
-    expect(window.location.hash).toBe('#/land');
+    app.go('land');
+    expect($$('.land-tile')[3].classList.contains('clear')).toBe(true);
   });
-  it('〈諸惡章〉分四頁：只點完其中一頁，訊息說這一章還有別頁；四頁都點完才說烏雲散開', () => {
-    app.go('ch/6');
-    $$('.lamp').forEach((p) => p.click());
-    expect($('.lamps-done').hidden).toBe(false);
-    expect($('.lamps-done').textContent).toContain('這一頁的燈全部點亮了');
-    expect($('.lamps-done').textContent).toContain('還有別頁');
-    expect($('.lamps-done').textContent).not.toContain('散開了一片烏雲');
-    expect(store.isPartComplete(book.chapters, 6)).toBe(false);
-
-    lightPage(7); lightPage(8);
-    app.go('ch/9');
-    $$('.lamp').forEach((p) => p.click());
-    expect($('.lamps-done').textContent).toContain('〈諸惡〉這一章的燈全部點亮了');
-    expect($('.lamps-done').textContent).toContain('散開了一片烏雲');
+  it('訊息寫的是這一頁的頁名（〈諸惡章〉四頁各說各的），「往下還有什麼」和接下來真正的標題一樣；回來時訊息還在', () => {
+    const lampPages = book.chapters.filter((c) => lampList(c));
+    expect(lampPages.map((c) => c.no)).toEqual([4, 6, 7, 8, 9]);
+    for (const ch of lampPages) {
+      app.go(`ch/${ch.no}`);
+      expect($('.lamps-done').hidden, ch.id).toBe(true);
+      $$('.lamp').forEach((p) => p.click());
+      expect($('.lamps-done').hidden, ch.id).toBe(false);
+      expect($('.lamps-done').textContent, ch.id).toBe(`〈${chapterTitle(ch)}〉的燈全部點亮了。往下還有「生活裡的這一章」。`);
+      expect($('.lamps').nextElementSibling, ch.id).toBeNull(); // 清單就是經文的最後一塊
+      expect($('.sutra').nextElementSibling.querySelector('h2').textContent, ch.id).toBe('生活裡的這一章');
+    }
     expect(store.isPartComplete(book.chapters, 6)).toBe(true);
-    app.go('ch/6'); // 回頭看第一頁，訊息也跟著換
-    expect($('.lamps-done').textContent).toContain('〈諸惡〉這一章的燈全部點亮了');
+    app.go('ch/7');
+    expect($('.lamps-done').textContent).toBe('〈諸惡（二）〉的燈全部點亮了。往下還有「生活裡的這一章」。');
   });
   it('每一頁的燈數等於該頁清單的列數，也等於 config 的 LAMP_COUNTS', () => {
     for (const ch of book.chapters.filter((c) => lampList(c))) {
@@ -605,6 +615,38 @@ describe('轉禍為福', () => {
     expect($$('.land-tile.cloud')).toHaveLength(1);
     expect($$('.land-tile.cloud')[0].textContent).toBe('悔過');
     expect($('.land-complete').hidden).toBe(true);
+  });
+  it('讀到一半過來看進度：最上面就有「回到」那一頁的按鈕，頁尾的上一頁也是那一頁', () => {
+    app.go('ch/7');
+    $('.tb-lamps').click();
+    expect(window.location.hash).toBe('#/land');
+    expect($('[data-action="back"]').textContent).toBe('‹ 回到「諸惡（二）」');
+    expect($('.land').firstElementChild).toBe($('[data-action="back"]')); // 不用往下找
+    expect($('[data-action="prev"]').textContent).toBe('‹ 諸惡（二）');
+    $('[data-action="back"]').click();
+    expect(window.location.hash).toBe('#/ch/7');
+    $('.tb-lamps').click();
+    $('[data-action="prev"]').click();
+    expect(window.location.hash).toBe('#/ch/7');
+  });
+  it('中間繞去目錄或每日三善，還是回得到原來讀的那一頁；從善惡對照過來的回善惡對照', () => {
+    app.go('ch/4'); app.go('toc'); app.go('land');
+    expect($('[data-action="back"]').textContent).toBe('‹ 回到「積善」');
+    app.go('daily'); app.go('land');
+    $('[data-action="back"]').click();
+    expect(window.location.hash).toBe('#/ch/4');
+    app.go('match'); app.go('land');
+    expect($('[data-action="back"]').textContent).toBe('‹ 回到「善惡對照」');
+  });
+  it('照順序讀完過來的人不會看到「回到」；還沒讀過、直接從目錄過來的也沒有', () => {
+    app.go('toc'); app.go('land');
+    expect($('[data-action="back"]')).toBeNull();
+    expect($('[data-action="prev"]').textContent).toBe('‹ 力行');
+    app.go('ch/13');
+    $('[data-action="next"]').click();
+    expect(window.location.hash).toBe('#/land');
+    expect($('[data-action="back"]')).toBeNull();
+    expect($('[data-action="prev"]').textContent).toBe('‹ 力行');
   });
 });
 

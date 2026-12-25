@@ -1,16 +1,25 @@
 import { el, button, append, artFigure } from './dom.js';
-import { partChapters, partCount } from '../book.js';
+import { partChapters, partCount, prevRoute } from '../book.js';
 import { PARTS, TOTAL_LAMPS, LAND_ART, LAND_ALT } from '../config.js';
 
 // 轉禍為福：一幅畫被十片烏雲蓋住（2 列 × 5 欄，對應傳統的十章），圓滿一章就散開一片。
 // 有燈的章要把燈全部點亮；沒有燈的章，讀過就算。
+// 這是全書的結尾，中途不會把讀者帶過來；自己從頂列或目錄過來看進度的，要回得去。
 export function renderLand(root, ctx) {
   const { book, store, go } = ctx;
   const total = partCount(book.chapters);
   const done = store.completedParts(book.chapters);
 
+  // 讀到一半過來的人，最上面就有回去的按鈕。照順序讀完過來的不用（頁尾有上一頁）
+  const back = ctx.resume();
+  const midway = back != null && back !== prevRoute(book.chapters, 'land');
   const page = el('section', 'page land');
-  append(page, el('p', 'ch-kicker', '你的進度'), el('h1', null, '轉禍為福'));
+  append(
+    page,
+    midway ? button(`‹ 回到「${ctx.routeTitle(back)}」`, 'btn primary land-back', () => go(back), 'back') : null,
+    el('p', 'ch-kicker', '你的進度'),
+    el('h1', null, '轉禍為福'),
+  );
 
   const allClear = done.length === total;
   let frame;

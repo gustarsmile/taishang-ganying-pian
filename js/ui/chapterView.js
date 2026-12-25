@@ -4,6 +4,8 @@ import { lampList, partChapters, chapterTitle, chapterRaw, splitSentences } from
 import { PARTS } from '../config.js';
 import { annotateForDisplay } from '../zhuyin.js';
 
+const SCENARIO_TITLE = '生活裡的這一章';
+
 // 「全篇十章」一覽：怎麼分組、每一章一句話
 const OVERVIEW_GROUPS = [
   ['總綱', [1]],
@@ -45,7 +47,7 @@ function passageBlock(block, glossary, plainNodes, raws) {
 
 // 〈積善章〉〈諸惡章〉的清單：一列一盞燈，點了才亮、才顯示白話
 function lampsBlock(block, ch, ctx, raws) {
-  const { store, book, go } = ctx;
+  const { store, book } = ctx;
   const total = block.items.length;
   const good = block.tone === 'good';
   const box = el('div', `lamps tone-${block.tone}`);
@@ -58,18 +60,12 @@ function lampsBlock(block, ch, ctx, raws) {
     ? '點一下，看白話並點亮一盞燈。'
     : '點一下，看白話並點亮一盞燈：看清一條過失，心裡就亮一分。'));
 
-  const done = el('p', 'lamps-done');
-  const doneText = el('span');
-  append(done, doneText, button('去看看', 'link', () => go('land')));
+  // 只告訴他往下還有什麼，不放連結：這時候人還在讀，被帶到「轉禍為福」就中斷了
+  const done = el('p', 'lamps-done', `〈${chapterTitle(ch)}〉的燈全部點亮了。往下還有「${SCENARIO_TITLE}」。`);
 
   const refresh = () => {
     count.textContent = `已點亮 ${store.litCount(ch.id)}／${total}`;
-    const pageDone = store.isChapterComplete(ch);
-    done.hidden = !pageDone;
-    if (!pageDone) return;
-    doneText.textContent = store.isPartComplete(book.chapters, ch.part)
-      ? `〈${ch.title}〉這一章的燈全部點亮了，「轉禍為福」散開了一片烏雲。`
-      : `這一頁的燈全部點亮了。〈${ch.title}〉這一章還有別頁，全部點亮，烏雲才會散開。`;
+    done.hidden = !store.isChapterComplete(ch);
   };
 
   // 清單長的時候分成幾組，各有小標；每一組是一個 <ol>
@@ -127,7 +123,7 @@ function lampsBlock(block, ch, ctx, raws) {
 function scenarioSection(ch, ctx) {
   const { store } = ctx;
   const sec = el('section', 'scenario');
-  append(sec, el('h2', null, '生活裡的這一章'), el('p', 'prompt', ch.scenario.prompt));
+  append(sec, el('h2', null, SCENARIO_TITLE), el('p', 'prompt', ch.scenario.prompt));
   const reply = el('p', 'reply');
   reply.hidden = true;
   reply.setAttribute('aria-live', 'polite');

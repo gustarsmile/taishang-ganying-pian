@@ -219,9 +219,9 @@ describe('注音開關的狀態會被記住', () => {
     app.go('ch/1');
     expect(prefsStorage.getItem(PREFS_KEY)).toBeNull(); // 沒動過開關就不寫
     toggle().click();
-    expect(JSON.parse(prefsStorage.getItem(PREFS_KEY))).toEqual({ v: 1, marks: 'zhuyin' });
+    expect(JSON.parse(prefsStorage.getItem(PREFS_KEY))).toEqual({ v: 1, marks: 'zhuyin', scenario: false });
     toggle().click();
-    expect(JSON.parse(prefsStorage.getItem(PREFS_KEY))).toEqual({ v: 1, marks: 'off' });
+    expect(JSON.parse(prefsStorage.getItem(PREFS_KEY))).toEqual({ v: 1, marks: 'off', scenario: false });
   });
 
   it('「清除閱讀進度」不會把注音關掉（那是顯示的偏好，不是進度）', () => {

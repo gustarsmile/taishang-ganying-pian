@@ -1,5 +1,5 @@
 /* 主題：夜空下的一盞燈
-   夜空靛藍 --night、天青 --azure、宣紙 --paper、鎏金 --gold、燈火（金燈＝善行，銀燈＝看清的過失） */
+   夜空靛藍 --night、天青 --azure、宣紙 --paper、鎏金 --gold、燈火（全部是暖黃色） */
 :root {
   color-scheme: light;
   --night-900: #101233;
@@ -21,7 +21,6 @@
   --serif: "Noto Serif TC", "Songti TC", "PMingLiU", "MingLiU", serif;
   --sans: system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
   --lamp-gold: radial-gradient(circle at 50% 42%, #fffbe0, #ffe08a 42%, #f4a93b 78%, #c8701c);
-  --lamp-silver: radial-gradient(circle at 50% 42%, #ffffff, #e6eeff 42%, #a9bdf0 78%, #6a82cf);
 }
 
 * { box-sizing: border-box; }
@@ -286,7 +285,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .list-note { grid-column: 1 / -1; grid-row: 2; font-size: 0.9rem; opacity: 0.92; }
 .lamp-count { grid-column: 2; grid-row: 1; font-size: 0.88rem; color: var(--gold-3); white-space: nowrap; }
 
-/* ── 燈：一列一盞，點了才亮、才顯示白話。金燈是善行，銀燈是看清的過失 ── */
+/* ── 燈：一列一盞，點了才亮、才顯示白話。善行和過失的燈都是暖黃色，和頂列的燈一樣（2026-12-26 改；原本過失是偏藍的銀燈，看起來陰冷）── */
 .lamp-group { margin: 22px 0 2px; font-size: 0.9rem; letter-spacing: 0.1em; color: var(--gold); }
 .lamp-list { margin: 0; padding: 0; list-style: none; }
 .lamp-row { display: flex; align-items: flex-start; gap: 12px; padding: 12px 4px; border-bottom: 1px dashed var(--line); cursor: pointer; }
@@ -302,20 +301,18 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
   height: 34px;
   margin: 8px 0 5px;
   padding: 0;
-  border: 1px solid #b3b8c9;
+  border: 1px solid #c4b48f;
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 42%, #f6f7fa, #d5d9e4 60%, #b1b7c8);
+  background: radial-gradient(circle at 50% 42%, #fbf8ee, #e9e0ca 60%, #cdc0a0);
   box-shadow: inset 0 -2px 4px rgba(0, 0, 0, 0.12);
   cursor: pointer;
   transition: box-shadow 0.4s;
 }
-.lamp::before, .lamp::after { content: ""; position: absolute; left: 50%; background: #9aa0b3; }
+.lamp::before, .lamp::after { content: ""; position: absolute; left: 50%; background: #ab9c7c; }
 .lamp::before { top: -5px; width: 14px; height: 5px; margin-left: -7px; border-radius: 3px 3px 0 0; }
 .lamp::after { bottom: -7px; width: 2px; height: 7px; margin-left: -1px; border-radius: 0 0 1px 1px; }
 .lamp.lit { border-color: var(--gold-2); background: var(--lamp-gold); box-shadow: 0 0 0 3px rgba(244, 169, 59, 0.22), 0 0 14px rgba(244, 169, 59, 0.85); cursor: default; }
 .lamp.lit::before, .lamp.lit::after { background: #a4571c; }
-.tone-evil .lamp.lit { border-color: #8ea3e6; background: var(--lamp-silver); box-shadow: 0 0 0 3px rgba(125, 149, 224, 0.22), 0 0 14px rgba(150, 172, 240, 0.9); }
-.tone-evil .lamp.lit::before, .tone-evil .lamp.lit::after { background: #4d5fa8; }
 .lamp.pop { animation: pop 0.5s ease-out; }
 @keyframes pop { 0% { transform: scale(0.7); } 60% { transform: scale(1.2); } 100% { transform: scale(1); } }
 .lamps-done, .match-done {

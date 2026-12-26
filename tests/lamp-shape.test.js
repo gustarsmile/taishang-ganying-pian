@@ -18,4 +18,10 @@ describe('燈的形狀', () => {
     expect(px(lamp, 'width')).toBeGreaterThan(0);
     expect(px(lamp, 'height')).toBe(px(lamp, 'width'));
   });
+
+  it('點亮的燈只有一種顏色，和頂列的燈一樣是暖黃色；過失的清單沒有另外的顏色', () => {
+    expect(rule('.lamp.lit')).toContain('background: var(--lamp-gold)');
+    expect(rule('.tb-lamps::before')).toContain('background: var(--lamp-gold)');
+    expect(css).not.toMatch(/\.tone-evil[^{]*\.lamp/);
+  });
 });

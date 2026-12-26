@@ -203,7 +203,7 @@
         "role": "lamps",
         "tone": "good",
         "name": "善行二十二條",
-        "nameNote": "一句一盞金燈",
+        "nameNote": "一句一盞燈",
         "items": [
           {
             "group": "端正自己",
@@ -461,7 +461,7 @@
         "role": "lamps",
         "tone": "evil",
         "name": "諸惡・之一",
-        "nameNote": "十九列，一列一盞銀燈",
+        "nameNote": "十九列，一列一盞燈",
         "items": [
           {
             "group": "忍心負義",
@@ -645,7 +645,7 @@
         "role": "lamps",
         "tone": "evil",
         "name": "諸惡・之二",
-        "nameNote": "二十二列，一列一盞銀燈",
+        "nameNote": "二十二列，一列一盞燈",
         "items": [
           {
             "group": "傷害動物",
@@ -839,7 +839,7 @@
         "role": "lamps",
         "tone": "evil",
         "name": "諸惡・之三",
-        "nameNote": "二十三列，一列一盞銀燈",
+        "nameNote": "二十三列，一列一盞燈",
         "items": [
           {
             "group": "惡念與刻薄",
@@ -1044,7 +1044,7 @@
         "role": "lamps",
         "tone": "evil",
         "name": "諸惡・之四",
-        "nameNote": "二十六列，一列一盞銀燈",
+        "nameNote": "二十六列，一列一盞燈",
         "items": [
           {
             "group": "貪吝與欺詐",

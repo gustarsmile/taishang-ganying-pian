@@ -316,7 +316,7 @@ describe('燈', () => {
       expect($$('.lamps-done'), `第 ${no} 頁`).toHaveLength(0);
     }
   });
-  it('清單上標了 tone：善行是 good、過惡是 evil（提示的字不一樣）', () => {
+  it('善行是金燈、過惡是銀燈（清單上標了 tone）', () => {
     app.go('ch/4');
     expect($('.lamps').classList.contains('tone-good')).toBe(true);
     for (const no of [6, 7, 8, 9]) {

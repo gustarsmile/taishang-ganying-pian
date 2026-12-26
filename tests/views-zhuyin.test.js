@@ -347,7 +347,7 @@ describe('開著注音時，燈照常可以點', () => {
     expect(store.isLit('ch04', 0)).toBe(true);
   });
   // 不是難詞的字：直接掛在 .raw 底下的 ruby（難詞裡的字點了是開註解，不是點燈）
-  const plainRuby = (row) => row.querySelector('.raw > ruby');
+  const plainRuby = (row) => row.querySelector('.phrase > ruby');
   it('點那一列的原文也會亮：點在字上、點在注音上都算', () => {
     const rows = $$('.lamp-row').filter(plainRuby);
     expect(rows.length).toBeGreaterThan(10);

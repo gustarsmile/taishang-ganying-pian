@@ -42,6 +42,10 @@ function pinyinUnit(ch, reading) {
 }
 const UNITS = { zhuyin: zhuyinUnit, pinyin: pinyinUnit };
 
+// 一句到標點為止（只有 phrases 會用到）
+const PHRASE = /[^，；：。？！]*[，；：。？！]|[^，；：。？！]+/g;
+const PHRASE_END = /[，；：。？！]$/;
+
 // 找出每個詞條在 raw 裡第一個「不和別的詞條重疊」的位置
 function locate(raw, termKeys, glossary) {
   const ranges = [];
@@ -74,11 +78,13 @@ function fill(host, text, readings, unit) {
   flush();
 }
 
+// phrases：每一句包成一個 <span class="phrase">，一行放不下時整句換到下一行（css/style.css）。
+// 只給一列一列的對句用；成段的經文是連著講的，照一般文字排，不要開。
 // 回傳 { node, note, setReadings }：
 //   node 放原文，note 是這一段共用的註解框（一次只開一個詞），
 //   setReadings(讀音陣列, 'zhuyin' 或 'pinyin') 加上標音、setReadings(null) 拿掉。
 //   noteText(詞條) 是註解要顯示的文字，預設就是資料裡的 note。讀音陣列和 raw 一樣長，一個字一格（js/zhuyin.js 的 annotate）
-export function rawWithTerms(raw, termKeys, glossary, { noteText = (entry) => entry.note } = {}) {
+export function rawWithTerms(raw, termKeys, glossary, { phrases = false, noteText = (entry) => entry.note } = {}) {
   const node = el('span', 'raw');
   const note = el('div', 'gloss-note');
   note.hidden = true;
@@ -126,15 +132,21 @@ export function rawWithTerms(raw, termKeys, glossary, { noteText = (entry) => en
   }
   if (pos < raw.length) pieces.push({ text: raw.slice(pos), term: null });
 
+  // 難詞不切開：難詞裡有標點的（諸惡莫作，眾善奉行），整個留在同一句
+  const parts = !phrases ? pieces : pieces.flatMap((piece) => (piece.term ? [piece] : piece.text.match(PHRASE).map((text) => ({ text, term: null }))));
+
   function setReadings(readings, kind = 'zhuyin') {
     node.textContent = '';
     let at = 0; // 這一片的第一個字是 raw 的第幾個字
-    for (const piece of pieces) {
+    let line = phrases ? null : node; // 目前這一句的 <span>；沒有分句就直接放在 node 裡
+    for (const piece of parts) {
+      if (!line) line = node.appendChild(el('span', 'phrase'));
       const size = [...piece.text].length;
-      const host = piece.term || node;
-      if (piece.term) { piece.term.textContent = ''; node.appendChild(piece.term); }
+      const host = piece.term || line;
+      if (piece.term) { piece.term.textContent = ''; line.appendChild(piece.term); }
       fill(host, piece.text, readings ? readings.slice(at, at + size) : null, UNITS[kind]);
       at += size;
+      if (phrases && PHRASE_END.test(piece.text)) line = null;
     }
   }
   setReadings(null);

@@ -5,6 +5,7 @@ import { loadBookFromDisk, loadZhuyinFromDisk, memoryStorage } from './helpers/l
 import { toPinyin, annotatePinyin, noteWithPinyin } from '../js/pinyin.js';
 import { isHan } from '../js/zhuyin.js';
 import { createApp } from '../js/app.js';
+import { rawWithTerms } from '../js/ui/gloss.js';
 import { createStore } from '../js/state.js';
 import { createDaily } from '../js/daily.js';
 import { createSpeech } from '../js/speech.js';
@@ -119,6 +120,20 @@ describe('「標音」三選一', () => {
     expect(pressed()).toEqual(['off']);
     expect(root.querySelectorAll('ruby')).toHaveLength(0);
   });
+  it('換行：一列一列的對句有分成一句一組，成段的經文沒有', () => {
+    let rows = 0; let paragraphs = 0;
+    for (const ch of book.chapters) {
+      app.go(`ch/${ch.no}`);
+      for (const line of root.querySelectorAll('.raw-line')) {
+        const isRow = !!line.closest('.lamp-row, .seed-row');
+        expect(!!line.querySelector('.phrase'), line.textContent).toBe(isRow);
+        if (isRow) rows += 1; else paragraphs += 1;
+      }
+    }
+    const blocks = book.chapters.flatMap((c) => c.blocks);
+    expect(rows).toBe(blocks.filter((b) => b.type === 'list').flatMap((b) => b.items).length);
+    expect(paragraphs).toBe(blocks.filter((b) => b.type !== 'list').length);
+  });
   it('每一頁都標得到，拿掉拼音原文一字不差；換頁記得', () => {
     btn('pinyin').click();
     for (const ch of book.chapters) {
@@ -150,5 +165,32 @@ describe('「標音」三選一', () => {
       }
     }
     expect(seen).toBeGreaterThan(10);
+  });
+});
+
+describe('一行放不下時：對句整句換行，成段的經文照一般文字排', () => {
+  const blocks = book.chapters.flatMap((c) => c.blocks);
+  const rows = blocks.filter((b) => b.type === 'list').flatMap((b) => b.items);
+
+  it('對句：每一列照標點分成一句一組，標音開、關都一樣，原文一字不差', () => {
+    for (const { raw } of rows) {
+      const { node, setReadings } = rawWithTerms(raw, [], {}, { phrases: true });
+      const text = (n) => { const c = n.cloneNode(true); c.querySelectorAll('rt').forEach((rt) => rt.remove()); return c.textContent; };
+      const want = raw.match(/[^，；：。？！]*[，；：。？！]/g);
+      expect(want.join('')).toBe(raw);
+      for (const readings of [null, annotatePinyin(raw, zhuyin), null]) {
+        setReadings(readings, 'pinyin');
+        expect([...node.children].every((n) => n.className === 'phrase')).toBe(true);
+        expect([...node.children].map(text)).toEqual(want);
+      }
+    }
+  });
+  it('對句裡的難詞留在它那一句裡面，不會被切開', () => {
+    for (const { raw, terms = [] } of rows) {
+      const { node } = rawWithTerms(raw, terms, book.glossary, { phrases: true });
+      expect(node.textContent).toBe(raw);
+      expect(node.querySelectorAll('.term')).toHaveLength(terms.length);
+      expect([...node.querySelectorAll('.term')].every((t) => t.parentElement.className === 'phrase')).toBe(true);
+    }
   });
 });

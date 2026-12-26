@@ -21,7 +21,7 @@ export function renderCover(root, ctx) {
     el('p', 'cover-kicker', '互動電子書'),
     el('h1', null, BOOK_TITLE),
     el('p', 'cover-by', SOURCE.byline),
-    el('p', 'cover-intro', `「禍福無門，惟人自召；善惡之報，如影隨形。」全文只有 ${SOURCE.chars.toLocaleString('en-US')} 個字，這裡有原文、白話、註解和朗讀，還有 ${TOTAL_LAMPS} 盞等你點亮的燈。`),
+    el('p', 'cover-intro', `「禍福無門，惟人自召；善惡之報，如影隨形。」全文只有 ${SOURCE.chars.toLocaleString('en-US')} 個字，這裡有原文、白話、註解、注音、拼音和朗讀，還有 ${TOTAL_LAMPS} 盞等你點亮的燈。`),
   );
 
   const actions = el('div', 'cover-actions');
